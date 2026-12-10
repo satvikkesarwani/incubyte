@@ -52,14 +52,27 @@ export class EventController {
   search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { name, venue, category, startDate, endDate, minPrice, maxPrice } = req.query;
+
+      const parsedMinPrice =
+        minPrice !== undefined && minPrice !== '' ? Number(minPrice) : undefined;
+      const parsedMaxPrice =
+        maxPrice !== undefined && maxPrice !== '' ? Number(maxPrice) : undefined;
+
+      if (parsedMinPrice !== undefined && (!Number.isFinite(parsedMinPrice) || parsedMinPrice < 0)) {
+        throw new BadRequestError('Invalid minPrice filter');
+      }
+      if (parsedMaxPrice !== undefined && (!Number.isFinite(parsedMaxPrice) || parsedMaxPrice < 0)) {
+        throw new BadRequestError('Invalid maxPrice filter');
+      }
+
       const events = this.eventService.searchEvents({
         name: typeof name === 'string' && name.trim() ? name.trim() : undefined,
         venue: typeof venue === 'string' && venue.trim() ? venue.trim() : undefined,
         category: typeof category === 'string' && category.trim() ? category.trim() : undefined,
         startDate: typeof startDate === 'string' && startDate.trim() ? startDate.trim() : undefined,
         endDate: typeof endDate === 'string' && endDate.trim() ? endDate.trim() : undefined,
-        minPrice: minPrice !== undefined && minPrice !== '' ? Number(minPrice) : undefined,
-        maxPrice: maxPrice !== undefined && maxPrice !== '' ? Number(maxPrice) : undefined,
+        minPrice: parsedMinPrice,
+        maxPrice: parsedMaxPrice,
       });
       res.status(200).json(events);
     } catch (error) {
