@@ -89,6 +89,12 @@ describe('Bookings API Integration', () => {
       .set('Authorization', `Bearer ${user1Token}`);
     expect(myBookings.status).toBe(200);
     expect(myBookings.body).toHaveLength(1);
+    expect(myBookings.body[0].event).toMatchObject({
+      eventCode: 'BOOK-1',
+      name: 'Tech Summit',
+      venue: 'Expo Hall',
+      category: 'conference',
+    });
 
     const u2Bookings = await request(app)
       .get('/api/bookings/me')

@@ -271,4 +271,30 @@ describe('Events API Integration', () => {
     expect(byVenue.body).toHaveLength(1);
     expect(byVenue.body[0].eventCode).toBe('SRCH-1');
   });
+
+  it('GET /api/events/:id returns a single event or 404 when missing', async () => {
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'SINGLE-1',
+        name: 'Single Event',
+        venue: 'Hall',
+        category: 'theatre',
+        dateTime: futureDate,
+        ticketPrice: 45,
+        seatsAvailable: 20,
+      });
+
+    const found = await request(app)
+      .get(`/api/events/${created.body.id}`)
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(found.status).toBe(200);
+    expect(found.body.eventCode).toBe('SINGLE-1');
+
+    const missing = await request(app)
+      .get('/api/events/9999')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(missing.status).toBe(404);
+  });
 });
