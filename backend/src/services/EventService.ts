@@ -29,6 +29,14 @@ export class EventService {
     return this.eventRepository.findUpcoming(new Date().toISOString());
   }
 
+  getEventById(id: number): Event {
+    const event = this.eventRepository.findById(id);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+    return event;
+  }
+
   searchEvents(filters: EventSearchFilters): Event[] {
     return this.eventRepository.search(filters);
   }

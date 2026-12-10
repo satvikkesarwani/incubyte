@@ -42,6 +42,17 @@ export interface EventSearchFilters {
 
 export type BookingStatus = 'confirmed' | 'cancelled';
 
+export interface EventSummary {
+  id: number;
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  dateTime: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
 export interface Booking {
   id: number;
   userId: number;
@@ -50,4 +61,5 @@ export interface Booking {
   totalPrice: number;
   bookedAt: string;
   status: BookingStatus;
+  event?: EventSummary;
 }

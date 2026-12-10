@@ -12,6 +12,17 @@ interface BookingRow {
   status: BookingStatus;
 }
 
+interface BookingWithEventRow extends BookingRow {
+  e_id: number | null;
+  e_event_code: string | null;
+  e_name: string | null;
+  e_venue: string | null;
+  e_category: string | null;
+  e_date_time: string | null;
+  e_ticket_price: number | null;
+  e_seats_available: number | null;
+}
+
 function mapRowToBooking(row: BookingRow): Booking {
   return {
     id: row.id,
@@ -22,6 +33,23 @@ function mapRowToBooking(row: BookingRow): Booking {
     bookedAt: row.booked_at,
     status: row.status,
   };
+}
+
+function mapJoinedRowToBooking(row: BookingWithEventRow): Booking {
+  const base = mapRowToBooking(row);
+  if (row.e_id !== null && row.e_name !== null && row.e_event_code !== null) {
+    base.event = {
+      id: row.e_id,
+      eventCode: row.e_event_code,
+      name: row.e_name,
+      venue: row.e_venue ?? '',
+      category: row.e_category ?? '',
+      dateTime: row.e_date_time ?? '',
+      ticketPrice: row.e_ticket_price ?? 0,
+      seatsAvailable: row.e_seats_available ?? 0,
+    };
+  }
+  return base;
 }
 
 /**
@@ -52,9 +80,23 @@ export class BookingRepository implements IBookingRepository {
 
   findByUserId(userId: number): Booking[] {
     const rows = this.db
-      .prepare('SELECT * FROM bookings WHERE user_id = ? ORDER BY booked_at DESC, id DESC')
-      .all(userId) as BookingRow[];
-    return rows.map(mapRowToBooking);
+      .prepare(
+        `SELECT b.*,
+                e.id AS e_id,
+                e.event_code AS e_event_code,
+                e.name AS e_name,
+                e.venue AS e_venue,
+                e.category AS e_category,
+                e.date_time AS e_date_time,
+                e.ticket_price AS e_ticket_price,
+                e.seats_available AS e_seats_available
+         FROM bookings b
+         LEFT JOIN events e ON b.event_id = e.id
+         WHERE b.user_id = ?
+         ORDER BY b.booked_at DESC, b.id DESC`,
+      )
+      .all(userId) as BookingWithEventRow[];
+    return rows.map(mapJoinedRowToBooking);
   }
 
   markCancelled(id: number): Booking | null {

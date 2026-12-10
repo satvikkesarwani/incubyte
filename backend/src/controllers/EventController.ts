@@ -49,6 +49,16 @@ export class EventController {
     }
   };
 
+  getById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const id = parseIdParam(req.params.id, 'event');
+      const event = this.eventService.getEventById(id);
+      res.status(200).json(event);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { name, venue, category, startDate, endDate, minPrice, maxPrice } = req.query;

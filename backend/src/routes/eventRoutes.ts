@@ -14,6 +14,7 @@ export function createEventRoutes(
 
   router.get('/', eventController.listUpcoming);
   router.get('/search', eventController.search);
+  router.get('/:id', eventController.getById);
   router.post('/', adminMiddleware, eventController.create);
   router.put('/:id', adminMiddleware, eventController.update);
   router.delete('/:id', adminMiddleware, eventController.remove);
