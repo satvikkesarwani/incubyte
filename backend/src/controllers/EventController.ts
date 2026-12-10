@@ -1,5 +1,31 @@
 import { NextFunction, Request, Response } from 'express';
+import { z } from 'zod';
+import { BadRequestError } from '../errors/AppError';
 import { EventService } from '../services/EventService';
+
+const createEventSchema = z.object({
+  eventCode: z.string().min(1, 'Event code is required'),
+  name: z.string().min(1, 'Event name is required'),
+  venue: z.string().min(1, 'Venue is required'),
+  category: z.string().min(1, 'Category is required'),
+  dateTime: z.string().min(1, 'Date and time is required'),
+  ticketPrice: z.number().nonnegative('Ticket price must be non-negative'),
+  seatsAvailable: z.number().int().nonnegative('Seats available must be a non-negative integer'),
+});
+
+const updateEventSchema = createEventSchema.partial();
+
+const addSeatsSchema = z.object({
+  seats: z.number().int('Seats must be a whole number').min(1, 'Seats must be at least 1'),
+});
+
+function parseIdParam(rawId: string): number {
+  const id = Number(rawId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new BadRequestError('Invalid event ID');
+  }
+  return id;
+}
 
 /**
  * HTTP handlers for event CRUD, search, and seat management endpoints.
@@ -7,49 +33,82 @@ import { EventService } from '../services/EventService';
 export class EventController {
   constructor(private readonly eventService: EventService) {}
 
-  create = async (_req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      throw new Error('Not implemented');
+      const parsed = createEventSchema.safeParse(req.body);
+      if (!parsed.success) {
+        throw new BadRequestError(parsed.error.issues[0]?.message ?? 'Invalid event data');
+      }
+
+      const event = this.eventService.createEvent(parsed.data);
+      res.status(201).json(event);
     } catch (error) {
       next(error);
     }
   };
 
-  listUpcoming = async (_req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  listUpcoming = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      throw new Error('Not implemented');
+      const events = this.eventService.listUpcomingEvents();
+      res.status(200).json(events);
     } catch (error) {
       next(error);
     }
   };
 
-  search = async (_req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      throw new Error('Not implemented');
+      const { name, venue, category, startDate, endDate, minPrice, maxPrice } = req.query;
+      const events = this.eventService.searchEvents({
+        name: typeof name === 'string' && name.trim() ? name.trim() : undefined,
+        venue: typeof venue === 'string' && venue.trim() ? venue.trim() : undefined,
+        category: typeof category === 'string' && category.trim() ? category.trim() : undefined,
+        startDate: typeof startDate === 'string' && startDate.trim() ? startDate.trim() : undefined,
+        endDate: typeof endDate === 'string' && endDate.trim() ? endDate.trim() : undefined,
+        minPrice: minPrice !== undefined && minPrice !== '' ? Number(minPrice) : undefined,
+        maxPrice: maxPrice !== undefined && maxPrice !== '' ? Number(maxPrice) : undefined,
+      });
+      res.status(200).json(events);
     } catch (error) {
       next(error);
     }
   };
 
-  update = async (_req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      throw new Error('Not implemented');
+      const id = parseIdParam(req.params.id);
+      const parsed = updateEventSchema.safeParse(req.body);
+      if (!parsed.success) {
+        throw new BadRequestError(parsed.error.issues[0]?.message ?? 'Invalid update data');
+      }
+
+      const event = this.eventService.updateEvent(id, parsed.data);
+      res.status(200).json(event);
     } catch (error) {
       next(error);
     }
   };
 
-  remove = async (_req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  remove = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      throw new Error('Not implemented');
+      const id = parseIdParam(req.params.id);
+      this.eventService.deleteEvent(id);
+      res.status(200).json({ message: 'Event deleted successfully' });
     } catch (error) {
       next(error);
     }
   };
 
-  addSeats = async (_req: Request, _res: Response, next: NextFunction): Promise<void> => {
+  addSeats = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      throw new Error('Not implemented');
+      const id = parseIdParam(req.params.id);
+      const parsed = addSeatsSchema.safeParse(req.body);
+      if (!parsed.success) {
+        throw new BadRequestError(parsed.error.issues[0]?.message ?? 'Invalid seat count');
+      }
+
+      const event = this.eventService.addSeats(id, parsed.data.seats);
+      res.status(200).json(event);
     } catch (error) {
       next(error);
     }

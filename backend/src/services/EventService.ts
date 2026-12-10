@@ -1,3 +1,4 @@
+import { BadRequestError, ConflictError, NotFoundError } from '../errors/AppError';
 import {
   CreateEventInput,
   IEventRepository,
@@ -11,27 +12,70 @@ import { Event, EventSearchFilters } from '../types/models';
 export class EventService {
   constructor(private readonly eventRepository: IEventRepository) {}
 
-  createEvent(_input: CreateEventInput): Event {
-    throw new Error('Not implemented');
+  createEvent(input: CreateEventInput): Event {
+    const normalizedCode = input.eventCode.trim();
+    const existing = this.eventRepository.findByCode(normalizedCode);
+    if (existing) {
+      throw new ConflictError(`Event code '${normalizedCode}' already exists`);
+    }
+
+    return this.eventRepository.create({
+      ...input,
+      eventCode: normalizedCode,
+    });
   }
 
   listUpcomingEvents(): Event[] {
-    throw new Error('Not implemented');
+    return this.eventRepository.findUpcoming(new Date().toISOString());
   }
 
-  searchEvents(_filters: EventSearchFilters): Event[] {
-    throw new Error('Not implemented');
+  searchEvents(filters: EventSearchFilters): Event[] {
+    return this.eventRepository.search(filters);
   }
 
-  updateEvent(_id: number, _input: UpdateEventInput): Event {
-    throw new Error('Not implemented');
+  updateEvent(id: number, input: UpdateEventInput): Event {
+    const existing = this.eventRepository.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found');
+    }
+
+    if (input.eventCode !== undefined) {
+      const normalizedCode = input.eventCode.trim();
+      const duplicate = this.eventRepository.findByCode(normalizedCode);
+      if (duplicate && duplicate.id !== id) {
+        throw new ConflictError(`Event code '${normalizedCode}' already exists`);
+      }
+      input = { ...input, eventCode: normalizedCode };
+    }
+
+    const updated = this.eventRepository.update(id, input);
+    if (!updated) {
+      throw new NotFoundError('Event not found');
+    }
+    return updated;
   }
 
-  deleteEvent(_id: number): void {
-    throw new Error('Not implemented');
+  deleteEvent(id: number): void {
+    const deleted = this.eventRepository.delete(id);
+    if (!deleted) {
+      throw new NotFoundError('Event not found');
+    }
   }
 
-  addSeats(_id: number, _seats: number): Event {
-    throw new Error('Not implemented');
+  addSeats(id: number, seats: number): Event {
+    if (!Number.isInteger(seats) || seats < 1) {
+      throw new BadRequestError('Seats to add must be a whole number of at least 1');
+    }
+
+    const existing = this.eventRepository.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found');
+    }
+
+    const updated = this.eventRepository.adjustSeats(id, seats);
+    if (!updated) {
+      throw new NotFoundError('Event not found');
+    }
+    return updated;
   }
 }
