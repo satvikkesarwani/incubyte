@@ -82,5 +82,25 @@ describe('Auth API Integration', () => {
   it('rejects unauthenticated requests to protected routes with 401', async () => {
     const res = await request(app).get('/api/events');
     expect(res.status).toBe(401);
+
+    const badTokenRes = await request(app)
+      .get('/api/events')
+      .set('Authorization', 'Bearer invalid.jwt.token');
+    expect(badTokenRes.status).toBe(401);
+  });
+
+  it('rejects malformed registration and login payloads with 400', async () => {
+    const badReg = await request(app).post('/api/auth/register').send({
+      name: '',
+      email: 'not-an-email',
+      password: '123',
+    });
+    expect(badReg.status).toBe(400);
+
+    const badLogin = await request(app).post('/api/auth/login').send({
+      email: 'not-an-email',
+      password: '',
+    });
+    expect(badLogin.status).toBe(400);
   });
 });

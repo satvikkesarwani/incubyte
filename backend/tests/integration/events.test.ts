@@ -225,4 +225,50 @@ describe('Events API Integration', () => {
       .set('Authorization', `Bearer ${userToken}`);
     expect(listAfterDelete.body).toHaveLength(0);
   });
+
+  it('rejects invalid search price params and invalid event IDs with 400', async () => {
+    const badPrice = await request(app)
+      .get('/api/events/search')
+      .query({ minPrice: 'not-a-number' })
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(badPrice.status).toBe(400);
+
+    const badId = await request(app)
+      .put('/api/events/abc')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'X' });
+    expect(badId.status).toBe(400);
+
+    const missingEvent = await request(app)
+      .delete('/api/events/9999')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(missingEvent.status).toBe(404);
+  });
+
+  it('searches by venue and date range', async () => {
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'SRCH-1',
+        name: 'Jazz Evening',
+        venue: 'Blue Note Club',
+        category: 'concert',
+        dateTime: futureDate,
+        ticketPrice: 60,
+        seatsAvailable: 30,
+      });
+
+    const byVenue = await request(app)
+      .get('/api/events/search')
+      .query({
+        venue: 'Blue Note',
+        startDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        endDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+      })
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(byVenue.status).toBe(200);
+    expect(byVenue.body).toHaveLength(1);
+    expect(byVenue.body[0].eventCode).toBe('SRCH-1');
+  });
 });
