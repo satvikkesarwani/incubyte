@@ -146,11 +146,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
 
             {mode === 'register' && (
               <div>
-                <label className="font-mono-tech text-[10px] tracking-widest uppercase text-zinc-400 block mb-1.5">
+                <label
+                  htmlFor="auth-name"
+                  className="font-mono-tech text-[10px] tracking-widest uppercase text-zinc-400 block mb-1.5"
+                >
                   FULL NAME
                 </label>
                 <input
+                  id="auth-name"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Rivera"
@@ -161,11 +167,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             )}
 
             <div>
-              <label className="font-mono-tech text-[10px] tracking-widest uppercase text-zinc-400 block mb-1.5">
+              <label
+                htmlFor="auth-email"
+                className="font-mono-tech text-[10px] tracking-widest uppercase text-zinc-400 block mb-1.5"
+              >
                 EMAIL ADDRESS
               </label>
               <input
+                id="auth-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -175,12 +187,18 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             </div>
 
             <div>
-              <label className="font-mono-tech text-[10px] tracking-widest uppercase text-zinc-400 block mb-1.5">
+              <label
+                htmlFor="auth-password"
+                className="font-mono-tech text-[10px] tracking-widest uppercase text-zinc-400 block mb-1.5"
+              >
                 PASSWORD
               </label>
               <div className="relative">
                 <input
+                  id="auth-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min 6 characters"

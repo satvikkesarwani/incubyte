@@ -21,10 +21,10 @@ export const ArchitecturalShell: React.FC<ArchitecturalShellProps> = ({
         <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-white/80" />
         <span className="absolute -bottom-1 -left-1 w-2.5 h-2.5 bg-white/80" />
         <span className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-[#D4FF33]" />
-        <span className="hidden sm:block absolute top-2 left-3 font-mono-tech text-[9px] tracking-[0.22em] text-zinc-600 uppercase">
+        <span className="hidden sm:block absolute bottom-1.5 left-4 font-mono-tech text-[9px] tracking-[0.22em] text-zinc-600 uppercase">
           SYS.STAGEPASS // LIVE
         </span>
-        <span className="hidden sm:block absolute top-2 right-3 font-mono-tech text-[9px] tracking-[0.22em] text-zinc-600 uppercase">
+        <span className="hidden sm:block absolute bottom-1.5 right-4 font-mono-tech text-[9px] tracking-[0.22em] text-zinc-600 uppercase">
           {rightTelemetry}
         </span>
       </div>
