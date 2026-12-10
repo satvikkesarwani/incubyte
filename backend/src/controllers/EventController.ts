@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { BadRequestError } from '../errors/AppError';
 import { EventService } from '../services/EventService';
+import { parseIdParam } from '../utils/parseId';
 
 const createEventSchema = z.object({
   eventCode: z.string().min(1, 'Event code is required'),
@@ -18,14 +19,6 @@ const updateEventSchema = createEventSchema.partial();
 const addSeatsSchema = z.object({
   seats: z.number().int('Seats must be a whole number').min(1, 'Seats must be at least 1'),
 });
-
-function parseIdParam(rawId: string): number {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new BadRequestError('Invalid event ID');
-  }
-  return id;
-}
 
 /**
  * HTTP handlers for event CRUD, search, and seat management endpoints.
@@ -76,7 +69,7 @@ export class EventController {
 
   update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const id = parseIdParam(req.params.id);
+      const id = parseIdParam(req.params.id, 'event');
       const parsed = updateEventSchema.safeParse(req.body);
       if (!parsed.success) {
         throw new BadRequestError(parsed.error.issues[0]?.message ?? 'Invalid update data');
@@ -91,7 +84,7 @@ export class EventController {
 
   remove = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const id = parseIdParam(req.params.id);
+      const id = parseIdParam(req.params.id, 'event');
       this.eventService.deleteEvent(id);
       res.status(200).json({ message: 'Event deleted successfully' });
     } catch (error) {
@@ -101,7 +94,7 @@ export class EventController {
 
   addSeats = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const id = parseIdParam(req.params.id);
+      const id = parseIdParam(req.params.id, 'event');
       const parsed = addSeatsSchema.safeParse(req.body);
       if (!parsed.success) {
         throw new BadRequestError(parsed.error.issues[0]?.message ?? 'Invalid seat count');

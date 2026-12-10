@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { BadRequestError, UnauthorizedError } from '../errors/AppError';
 import { BookingService } from '../services/BookingService';
+import { parseIdParam } from '../utils/parseId';
 
 const bookTicketsSchema = z.object({
   tickets: z
@@ -9,14 +10,6 @@ const bookTicketsSchema = z.object({
     .int('Tickets must be a whole number')
     .min(1, 'Tickets must be at least 1'),
 });
-
-function parseIdParam(rawId: string, label: string): number {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new BadRequestError(`Invalid ${label} ID`);
-  }
-  return id;
-}
 
 /**
  * HTTP handlers for ticket booking and cancellation endpoints.
