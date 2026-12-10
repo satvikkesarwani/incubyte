@@ -1,6 +1,26 @@
 import Database from 'better-sqlite3';
-import { User } from '../types/models';
+import { User, UserRole } from '../types/models';
 import { CreateUserInput, IUserRepository } from './interfaces/IUserRepository';
+
+interface UserRow {
+  id: number;
+  name: string;
+  email: string;
+  password_hash: string;
+  role: UserRole;
+  created_at: string;
+}
+
+function mapRowToUser(row: UserRow): User {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    passwordHash: row.password_hash,
+    role: row.role,
+    createdAt: row.created_at,
+  };
+}
 
 /**
  * SQLite implementation of IUserRepository.
@@ -8,15 +28,31 @@ import { CreateUserInput, IUserRepository } from './interfaces/IUserRepository';
 export class UserRepository implements IUserRepository {
   constructor(private readonly db: Database.Database) {}
 
-  create(_input: CreateUserInput): User {
-    throw new Error('Not implemented');
+  create(input: CreateUserInput): User {
+    const role: UserRole = input.role ?? 'user';
+    const stmt = this.db.prepare(
+      `INSERT INTO users (name, email, password_hash, role)
+       VALUES (?, ?, ?, ?)`,
+    );
+    const result = stmt.run(input.name, input.email, input.passwordHash, role);
+    const created = this.findById(Number(result.lastInsertRowid));
+    if (!created) {
+      throw new Error('Failed to retrieve newly created user');
+    }
+    return created;
   }
 
-  findByEmail(_email: string): User | null {
-    throw new Error('Not implemented');
+  findByEmail(email: string): User | null {
+    const row = this.db
+      .prepare('SELECT * FROM users WHERE email = ?')
+      .get(email) as UserRow | undefined;
+    return row ? mapRowToUser(row) : null;
   }
 
-  findById(_id: number): User | null {
-    throw new Error('Not implemented');
+  findById(id: number): User | null {
+    const row = this.db
+      .prepare('SELECT * FROM users WHERE id = ?')
+      .get(id) as UserRow | undefined;
+    return row ? mapRowToUser(row) : null;
   }
 }
