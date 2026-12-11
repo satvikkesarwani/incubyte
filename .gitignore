@@ -4,5 +4,7 @@ dist/
 *.db
 *.sqlite
 *.sqlite3
+*.tsbuildinfo
+backend/data/
 coverage/
 .DS_Store
