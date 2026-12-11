@@ -8,6 +8,7 @@ import {
   updateEvent,
 } from '../api/events';
 import { ArchitecturalShell } from '../components/ArchitecturalShell';
+import { CustomSelect, SelectOption } from '../components/CustomSelect';
 import { Navbar } from '../components/Navbar';
 import { useToast } from '../context/ToastContext';
 import { Event } from '../types';
@@ -22,6 +23,13 @@ interface EventFormState {
   ticketPrice: string;
   seatsAvailable: string;
 }
+
+const ADMIN_CATEGORY_OPTIONS: SelectOption[] = [
+  { value: 'concert', label: 'Concert', dotClass: 'bg-[#9B7BFF]' },
+  { value: 'conference', label: 'Conference', dotClass: 'bg-[#E5A94C]' },
+  { value: 'sports', label: 'Sports', dotClass: 'bg-[#56C2F0]' },
+  { value: 'theatre', label: 'Theatre', dotClass: 'bg-rose-400' },
+];
 
 const EMPTY_FORM: EventFormState = {
   eventCode: '',
@@ -387,16 +395,12 @@ export const AdminEventsPage: React.FC = () => {
                 <label className="font-mono-tech text-[10px] uppercase text-zinc-400 block mb-1">
                   CATEGORY
                 </label>
-                <select
+                <CustomSelect
+                  ariaLabel="Event category"
                   value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm text-white"
-                >
-                  <option value="concert">Concert</option>
-                  <option value="conference">Conference</option>
-                  <option value="sports">Sports</option>
-                  <option value="theatre">Theatre</option>
-                </select>
+                  onChange={(val) => setForm({ ...form, category: val })}
+                  options={ADMIN_CATEGORY_OPTIONS}
+                />
               </div>
             </div>
 
@@ -465,7 +469,7 @@ export const AdminEventsPage: React.FC = () => {
                   value={form.dateTime}
                   onChange={(e) => setForm({ ...form, dateTime: e.target.value })}
                   required
-                  className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-xs text-white"
+                  className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-xs text-white [color-scheme:dark]"
                 />
               </div>
             </div>

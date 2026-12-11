@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { searchEvents } from '../api/events';
 import { ArchitecturalShell } from '../components/ArchitecturalShell';
+import { CustomSelect, SelectOption } from '../components/CustomSelect';
 import { EventCard } from '../components/EventCard';
 import { Navbar } from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
@@ -13,6 +14,21 @@ import { isEventStarted } from '../utils/recommendations';
 import { getBookmarkedEventIds, recordSearchSignal, toggleBookmarkId } from '../utils/storage';
 
 type SortOrder = 'soonest' | 'price_asc' | 'price_desc' | 'seats_desc';
+
+const CATEGORY_OPTIONS: SelectOption[] = [
+  { value: '', label: 'All Categories' },
+  { value: 'concert', label: 'Concert', dotClass: 'bg-[#9B7BFF]' },
+  { value: 'conference', label: 'Conference', dotClass: 'bg-[#E5A94C]' },
+  { value: 'sports', label: 'Sports', dotClass: 'bg-[#56C2F0]' },
+  { value: 'theatre', label: 'Theatre', dotClass: 'bg-rose-400' },
+];
+
+const SORT_OPTIONS: SelectOption[] = [
+  { value: 'soonest', label: 'SORT: SOONEST FIRST' },
+  { value: 'price_asc', label: 'SORT: PRICE LOW → HIGH' },
+  { value: 'price_desc', label: 'SORT: PRICE HIGH → LOW' },
+  { value: 'seats_desc', label: 'SORT: MOST SEATS' },
+];
 
 export const EventsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -201,20 +217,19 @@ export const EventsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-mono-tech text-[10px] tracking-widest uppercase text-zinc-400 block mb-1.5">
+                <label
+                  htmlFor="filter-category"
+                  className="font-mono-tech text-[10px] tracking-widest uppercase text-zinc-400 block mb-1.5"
+                >
                   CATEGORY
                 </label>
-                <select
+                <CustomSelect
+                  id="filter-category"
+                  ariaLabel="Filter by category"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm text-white focus:outline-none focus:border-[#D4FF33]"
-                >
-                  <option value="">All Categories</option>
-                  <option value="concert">Concert</option>
-                  <option value="conference">Conference</option>
-                  <option value="sports">Sports</option>
-                  <option value="theatre">Theatre</option>
-                </select>
+                  onChange={setCategory}
+                  options={CATEGORY_OPTIONS}
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -254,7 +269,7 @@ export const EventsPage: React.FC = () => {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-white/15 text-sm text-zinc-300 focus:outline-none focus:border-[#D4FF33]"
+                  className="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-white/15 text-sm text-zinc-300 [color-scheme:dark] focus:outline-none focus:border-[#D4FF33]"
                 />
               </div>
 
@@ -266,7 +281,7 @@ export const EventsPage: React.FC = () => {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-white/15 text-sm text-zinc-300 focus:outline-none focus:border-[#D4FF33]"
+                  className="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-white/15 text-sm text-zinc-300 [color-scheme:dark] focus:outline-none focus:border-[#D4FF33]"
                 />
               </div>
 
@@ -301,17 +316,13 @@ export const EventsPage: React.FC = () => {
                 </h1>
               </div>
 
-              <select
+              <CustomSelect
+                ariaLabel="Sort events"
+                variant="pill"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOrder)}
-                className="px-4 py-2 rounded-full bg-[#111115] border border-white/15 font-mono-tech text-xs text-zinc-300 focus:outline-none focus:border-[#D4FF33]"
-                aria-label="Sort events"
-              >
-                <option value="soonest">SORT: SOONEST FIRST</option>
-                <option value="price_asc">SORT: PRICE LOW → HIGH</option>
-                <option value="price_desc">SORT: PRICE HIGH → LOW</option>
-                <option value="seats_desc">SORT: MOST SEATS</option>
-              </select>
+                onChange={(val) => setSortBy(val as SortOrder)}
+                options={SORT_OPTIONS}
+              />
             </div>
 
             {activeChips.length > 0 && (
