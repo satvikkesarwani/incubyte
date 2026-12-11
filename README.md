@@ -44,9 +44,15 @@ npm run dev
 ```
 The SPA runs on `http://localhost:5173` and proxies `/api/*` requests to `http://localhost:4000`.
 
-### 3. Running Backend Tests & Coverage
+### 3. Running Tests & Coverage
 ```bash
+# Backend unit & integration suite
 cd backend
+npm test
+npm run test:coverage
+
+# Frontend unit, component & page suite
+cd ../frontend
 npm test
 npm run test:coverage
 ```
@@ -83,10 +89,9 @@ cd ../frontend && npm run build
 
 ## Test Report Summary
 
-Latest `npm run test:coverage` run (see [TEST_REPORT.md](TEST_REPORT.md) for full verbose output):
-- **Test Files:** 7 passed (7)
-- **Tests:** 36 passed (36)
-- **Coverage:** 92.64% statements/lines, 81.49% branches, 100% functions
+Latest `npm run test:coverage` runs (see [TEST_REPORT.md](TEST_REPORT.md) for full verbose output):
+- **Backend (`backend/`):** **8 test files, 45/45 tests passed** — **97.46%** statements/lines, **88.44%** branches, **100%** functions.
+- **Frontend (`frontend/`):** **6 test files, 30/30 tests passed** — **98.42%** lines, **96.95%** statements, **96.44%** functions, **90.31%** branches.
 - **Frontend E2E Browser Verification:** All 9 user & admin flows verified live in Chrome (`Landing`, `Onboarding`, `Register`, `Admin Create/+Seats`, `Discover + Bookmarks`, `Search Filters`, `3D Stadium Seat Map`, `Glassmorphic Confirmation Modal + Ticket Download`, and `My Bookings + Cancellation`) with 0 runtime errors and 0 failed API requests.
 
 ---
