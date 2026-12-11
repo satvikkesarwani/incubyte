@@ -230,4 +230,25 @@ describe('EventService', () => {
     eventService.deleteEvent(event.id);
     expect(() => eventService.deleteEvent(event.id)).toThrow(NotFoundError);
   });
+
+  it('throws NotFoundError for missing events on get, update, and repository null responses', () => {
+    expect(() => eventService.getEventById(999)).toThrow(NotFoundError);
+    expect(() => eventService.updateEvent(999, { name: 'Nope' })).toThrow(NotFoundError);
+
+    const created = eventService.createEvent({
+      eventCode: 'EVT-NULL',
+      name: 'Null Test',
+      venue: 'Hall',
+      category: 'theatre',
+      dateTime: futureDate,
+      ticketPrice: 25,
+      seatsAvailable: 10,
+    });
+
+    vi.mocked(eventRepo.update).mockReturnValueOnce(null);
+    expect(() => eventService.updateEvent(created.id, { name: 'X' })).toThrow(NotFoundError);
+
+    vi.mocked(eventRepo.adjustSeats).mockReturnValueOnce(null);
+    expect(() => eventService.addSeats(created.id, 5)).toThrow(NotFoundError);
+  });
 });

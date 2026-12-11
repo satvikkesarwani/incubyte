@@ -297,4 +297,48 @@ describe('Events API Integration', () => {
       .set('Authorization', `Bearer ${userToken}`);
     expect(missing.status).toBe(404);
   });
+
+  it('rejects invalid create, update, add-seats payloads and maxPrice filter with 400', async () => {
+    const badCreate = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ eventCode: '' });
+    expect(badCreate.status).toBe(400);
+
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'VAL-1',
+        name: 'Valid Event',
+        venue: 'Hall',
+        category: 'concert',
+        dateTime: futureDate,
+        ticketPrice: 40,
+        seatsAvailable: 10,
+      });
+
+    const badUpdate = await request(app)
+      .put(`/api/events/${created.body.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ticketPrice: -10 });
+    expect(badUpdate.status).toBe(400);
+
+    const badSeats = await request(app)
+      .post(`/api/events/${created.body.id}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: -5 });
+    expect(badSeats.status).toBe(400);
+
+    const badMaxPrice = await request(app)
+      .get('/api/events/search')
+      .query({ maxPrice: 'invalid' })
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(badMaxPrice.status).toBe(400);
+
+    const badGetId = await request(app)
+      .get('/api/events/not-an-id')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(badGetId.status).toBe(400);
+  });
 });

@@ -238,4 +238,27 @@ describe('BookingService', () => {
     expect(() => bookingService.bookTickets(101, 999, 1)).toThrow(NotFoundError);
     expect(() => bookingService.cancelBooking(101, 999)).toThrow(NotFoundError);
   });
+
+  it('handles repository edge failures during book and cancel', () => {
+    const event = eventRepo.create({
+      eventCode: 'CONC-EDGE',
+      name: 'Edge Show',
+      venue: 'Arena',
+      category: 'concert',
+      dateTime: futureDate,
+      ticketPrice: 40,
+      seatsAvailable: 10,
+    });
+
+    vi.mocked(eventRepo.adjustSeats).mockReturnValueOnce(null);
+    expect(() => bookingService.bookTickets(101, event.id, 2)).toThrow(BadRequestError);
+
+    const booking = bookingService.bookTickets(101, event.id, 2);
+
+    vi.mocked(eventRepo.findById).mockReturnValueOnce(null);
+    expect(() => bookingService.cancelBooking(101, booking.id)).toThrow(NotFoundError);
+
+    vi.mocked(bookingRepo.markCancelled).mockReturnValueOnce(null);
+    expect(() => bookingService.cancelBooking(101, booking.id)).toThrow(BadRequestError);
+  });
 });

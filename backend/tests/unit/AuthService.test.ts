@@ -106,4 +106,14 @@ describe('AuthService', () => {
       authService.login({ email: 'unknown@example.com', password: 'Secret123!' }),
     ).rejects.toThrow(UnauthorizedError);
   });
+
+  it('rejects registration with blank name or short password', async () => {
+    await expect(
+      authService.register({ name: '   ', email: 'a@example.com', password: 'Password123!' }),
+    ).rejects.toThrow();
+
+    await expect(
+      authService.register({ name: 'Alice', email: 'a@example.com', password: '123' }),
+    ).rejects.toThrow();
+  });
 });

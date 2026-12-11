@@ -175,5 +175,22 @@ describe('Bookings API Integration', () => {
       .get('/api/events')
       .set('Authorization', `Bearer ${user1Token}`);
     expect(listRes.body[0].seatsAvailable).toBe(3);
+
+    const badIdBook = await request(app)
+      .post('/api/events/abc/book')
+      .set('Authorization', `Bearer ${user1Token}`)
+      .send({ tickets: 1 });
+    expect(badIdBook.status).toBe(400);
+
+    const badTypeBook = await request(app)
+      .post(`/api/events/${futureEvent.body.id}/book`)
+      .set('Authorization', `Bearer ${user1Token}`)
+      .send({ tickets: 'two' });
+    expect(badTypeBook.status).toBe(400);
+
+    const badCancelId = await request(app)
+      .post('/api/bookings/xyz/cancel')
+      .set('Authorization', `Bearer ${user1Token}`);
+    expect(badCancelId.status).toBe(400);
   });
 });
